@@ -1,0 +1,22 @@
+# environments
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+
+# OS / editor
+.DS_Store
+.vscode/
+
+# data, models and run outputs (keep on Drive; commit only small CSV/JSON summaries)
+nepal_deforestation/
+data/
+models/
+*.tif
+*.tiff
+*.pth
+*.pt
+results/**/*_history.csv

@@ -1,0 +1,14 @@
+# core pipeline (src/, scripts/, tests/)
+numpy>=1.24
+pandas>=2.0
+rasterio>=1.3
+scikit-learn>=1.3
+torch>=2.1
+# Earth Engine notebook and src/nepal_forest/gee_stats.py
+earthengine-api>=1.0
+geemap>=0.30
+python-dotenv>=1.0
+matplotlib>=3.7
+tqdm>=4.66
+# tests
+pytest>=7.4

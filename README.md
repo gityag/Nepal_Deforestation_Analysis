@@ -38,7 +38,9 @@ The final analysis demonstrates that the **Augmented Topo-UNet** is the most eff
 | **Recall (Deforested)** | 0.000 | 0.542 | 0.497 | **0.543** |
 | **Precision (Deforested)**| 0.000 | 0.009 | **0.013** | 0.012 |
 
-*(Note: The table reflects the final, corrected results from the full experimental run.)*
+*(Note: v1 results, from a random patch split. They are being re-run under a spatially blocked split with several seeds; see "v2: reproducible re-run" below.)*
+
+> **How to read the Deforested precision.** A precision of ~0.01 should be compared with the share of Deforested pixels in the test set. On synthetic patches where the Deforested label is pure noise at 2% prevalence, the same weighted U-Net setup also reaches ~0.54 recall with precision equal to prevalence, so the v1 numbers for this class are close to chance. The main reason is the label: "Deforested" is any Hansen loss pixel since 2000, and much of that land has regrown by the 2023 image.
 
 ---
 
@@ -51,7 +53,36 @@ The side-by-side comparison below perfectly illustrates the project's story. The
 
 ---
 
-## How to Run
+## v2: Reproducible Re-run (Phase 0)
+
+The v1 notebook is kept as published. A cleaner pipeline now lives in `src/nepal_forest/`:
+
+| Change | Why |
+|:---|:---|
+| Spatially blocked train/val/test split (10 km blocks, 1 km buffer), saved to `split.json` | Random patch splits leak neighbouring terrain into the test set and inflate scores |
+| All models use the same topo patches; 4-band models select bands 0-3 | Guarantees identical test sets across experiments |
+| Per-band mean/std from the training split | v1 fed raw reflectance/elevation (exps 1-3) and a 0-255 normalisation (exp 4) |
+| Input NoData set to the band mean, not -100 | v1 filled inputs with the label ignore value |
+| Median-frequency class weights | Inverse frequency with a 1e-6 floor gives extreme weights |
+| New `unet_spectral` ablation | Separates the U-Net effect from the topography effect |
+| Prevalence, PR-AUC and confusion matrix per run; 3 seeds, mean ± SD | Makes rare-class scores interpretable |
+| `gee_stats.py`: loss by year, 10% and 30% canopy, no gain-minus-loss | Hansen gain stops in 2012; net change from it is invalid |
+
+Run it in Colab (patches stay on Drive):
+
+```bash
+!git clone https://github.com/gityag/Nepal_Deforestation_Analysis.git && cd Nepal_Deforestation_Analysis
+!pip install -q -r requirements.txt
+!python scripts/run_experiments.py \
+    --patch-dir /content/drive/MyDrive/NEPAL_DEFORESTATION/data/sat_patch_topo \
+    --out /content/drive/MyDrive/NEPAL_DEFORESTATION/results/phase0 --seeds 0 1 2
+```
+
+Results are appended to `runs.csv` after every run, so an interrupted Colab session resumes where it stopped. `python tests/test_pipeline.py` checks the pipeline on synthetic patches.
+
+Next phases (time-series trajectory labels for loss, gain and regrowth) are planned in `PHASE0.md`.
+
+## How to Run (v1 notebook)
 
 The entire workflow is contained within the `Nepal_deforestation_analysis.ipynb` Jupyter Notebook. The notebook is structured as a report, with master functions for training and evaluation defined upfront, followed by a series of modular experimental cells.
 
