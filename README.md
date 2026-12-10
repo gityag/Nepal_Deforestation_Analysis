@@ -27,24 +27,46 @@ This project tells a story of iterative improvement, where each model is designe
 
 ---
 
-## Key Results
+## Key Results (v2: spatially blocked split, 3 seeds)
 
-The final analysis demonstrates that the **Augmented Topo-UNet** is the most effective and well-balanced model. The iterative enhancements successfully addressed the core challenges, with the final model achieving a **Mean IoU of 0.471** and a **Macro F1-Score of 0.557**.
+All five models were retrained on one 10 km spatially blocked split (3,498 train / 751 val / 748 test patches) with three seeds each. Values are mean ± SD over seeds, on test pixels. Deforested pixels are **0.53%** of the test set, which is what precision and PR-AUC would be for a model with no skill.
 
-| Metric | Baseline FCN | Weighted FCN | Stable U-Net | ** Augmented U-Net ** |
+| Metric | FCN | Weighted FCN | U-Net (spectral) | U-Net + terrain | U-Net + terrain + aug |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| Macro F1 | **0.572 ± 0.000** | 0.554 ± 0.003 | 0.561 ± 0.002 | 0.564 ± 0.004 | 0.562 ± 0.003 |
+| Mean IoU | **0.502 ± 0.001** | 0.467 ± 0.005 | 0.478 ± 0.002 | 0.483 ± 0.007 | 0.480 ± 0.005 |
+| Forest F1 | **0.821 ± 0.001** | 0.799 ± 0.008 | 0.801 ± 0.014 | 0.807 ± 0.004 | 0.806 ± 0.015 |
+| Deforested recall | 0.00 | 0.25 ± 0.06 | **0.31 ± 0.01** | 0.27 ± 0.09 | 0.22 ± 0.02 |
+| Deforested precision | n/a | 1.06% ± 0.04 | **1.20% ± 0.08** | 1.13% ± 0.17 | 0.98% ± 0.10 |
+| Deforested PR-AUC | 0.89% ± 0.05 | 1.08% ± 0.14 | **1.42% ± 0.20** | 1.34% ± 0.45 | 0.96% ± 0.10 |
+
+![Phase 0 results](figures/phase0_results.png)
+
+**What this shows**
+
+1. **The spatial split barely changed the scores.** v2 macro F1 is within 0.01 of v1 for every model except the weighted FCN. Only 3 of 5,000 patches fell within 1 km of a test patch: 5,000 random points across Nepal are sparse, so the v1 random split leaked little.
+2. **Forest vs non-forest is learned well** (Forest F1 ≈ 0.80-0.82, PR-AUC ≈ 0.88).
+3. **The Deforested class is found at only about 2× chance.** Weighted models flag 1.1-1.3 million test pixels as Deforested against about 48,000 true ones, and pay roughly 8 points of pixel accuracy (0.87 to 0.78) for 22-31% recall.
+4. **Recall is lower than v1's ~0.5 because the class weights are milder** (median-frequency weight 86), not because skill was lost: precision is unchanged at about 1%.
+5. **Terrain bands and augmentation do not help.** U-Net with and without elevation/slope differ by less than seed-to-seed noise; augmentation slightly lowers the Deforested scores. v1's "winner" cannot be told apart from a plain U-Net.
+6. **Macro F1 is a poor selection metric here:** the unweighted FCN tops it by never predicting Deforested.
+
+**Conclusion:** the label, not the architecture, limits the Deforested class. "Deforested" means any Hansen loss pixel since 2000, and much of that land has regrown by the 2023 image. The next phases replace it with time-series labels for loss, gain and regrowth (`notebooks/phase1_forest_story.ipynb`, `PHASE0.md`).
+
+<details><summary>v1 results (random patch split, single run)</summary>
+
+| Metric | Baseline FCN | Weighted FCN | Stable U-Net | Augmented U-Net |
 |:---|:---:|:---:|:---:|:---:|
-| **Mean IoU (mIoU)** | 0.501 | 0.433 | 0.478 | **0.471** |
-| **Macro F1-Score**| 0.571 | 0.529 | 0.562 | **0.557** |
-| **Recall (Deforested)** | 0.000 | 0.542 | 0.497 | **0.543** |
-| **Precision (Deforested)**| 0.000 | 0.009 | **0.013** | 0.012 |
+| Mean IoU | 0.501 | 0.433 | 0.478 | 0.471 |
+| Macro F1 | 0.571 | 0.529 | 0.562 | 0.557 |
+| Recall (Deforested) | 0.000 | 0.542 | 0.497 | 0.543 |
+| Precision (Deforested) | 0.000 | 0.009 | 0.013 | 0.012 |
 
-*(Note: v1 results, from a random patch split. They are being re-run under a spatially blocked split with several seeds; see "v2: reproducible re-run" below.)*
-
-> **How to read the Deforested precision.** A precision of ~0.01 should be compared with the share of Deforested pixels in the test set. On synthetic patches where the Deforested label is pure noise at 2% prevalence, the same weighted U-Net setup also reaches ~0.54 recall with precision equal to prevalence, so the v1 numbers for this class are close to chance. The main reason is the label: "Deforested" is any Hansen loss pixel since 2000, and much of that land has regrown by the 2023 image.
+</details>
 
 ---
 
-## Visual Analysis of Model Progression
+## Visual Analysis of Model Progression (v1)
 
 The side-by-side comparison below perfectly illustrates the project's story. The Baseline FCN ignores deforestation (red). The Weighted FCN learns to see it, but its predictions are noisy. The U-Net models produce the cleanest, most spatially coherent maps, demonstrating their superior architecture.
 

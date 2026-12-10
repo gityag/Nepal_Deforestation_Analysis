@@ -1,0 +1,6 @@
+experiment,macro_f1_mean,macro_f1_std,mean_iou_mean,mean_iou_std,macro_ap_mean,macro_ap_std,deforested_recall_mean,deforested_recall_std,deforested_precision_mean,deforested_precision_std,deforested_prevalence_mean,deforested_prevalence_std,deforested_ap_mean,deforested_ap_std
+baseline_fcn,0.5721,0.0004,0.5023,0.0005,0.6208,0.0003,0.0,0.0,0.0,0.0,0.0053,0.0,0.0089,0.0005
+weighted_fcn,0.5536,0.0028,0.4674,0.0046,0.6087,0.0042,0.2544,0.0615,0.0106,0.0004,0.0053,0.0,0.0108,0.0014
+unet_spectral,0.5611,0.0019,0.4777,0.0018,0.6213,0.0043,0.3136,0.0091,0.012,0.0008,0.0053,0.0,0.0142,0.002
+unet_topo,0.5642,0.004,0.4826,0.0072,0.6215,0.0051,0.2703,0.0925,0.0113,0.0017,0.0053,0.0,0.0134,0.0045
+unet_topo_aug,0.5619,0.0032,0.4803,0.0045,0.6186,0.0038,0.2214,0.0184,0.0098,0.001,0.0053,0.0,0.0096,0.001

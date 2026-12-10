@@ -16,10 +16,10 @@ Goal: rerun the v1 experiments so their numbers can be trusted and reproduced fr
 
 ## Checklist
 
-- [ ] Remove the committed virtualenv and `.DS_Store` from git (commands below)
-- [ ] Run `scripts/run_experiments.py` on the Drive topo patches (3 seeds)
-- [ ] Replace the README results table with `summary.csv` (mean ± SD, with Deforested prevalence)
-- [ ] Commit `split.json`, `band_stats.json`, `class_info.json`, `runs.csv`, `summary.csv` into `results/phase0/`
+- [x] Remove the committed virtualenv and `.DS_Store` from git (commands below)
+- [x] Run `scripts/run_experiments.py` on the Drive topo patches (3 seeds)
+- [x] Replace the README results table with `summary.csv` (mean ± SD, with Deforested prevalence)
+- [x] Commit `split.json`, `band_stats.json`, `class_info.json`, `runs.csv`, `summary.csv` into `results/phase0/`
 - [ ] Write blog post 1 from the before/after comparison
 
 ## Git cleanup (run on your Mac, in the repo folder)
@@ -33,6 +33,17 @@ git push
 
 The `.venv` folder stays on your disk; it just stops being tracked. Its history still holds about 300 MB of old commits; shrinking that needs a history rewrite (e.g. `git filter-repo --path .venv --invert-paths`), which is optional.
 
+## Phase 0 outcome (Dec 2026)
+
+Done. Results in `results/phase0/`, figure `figures/phase0_results.png`, summary in the README. Main finding: forest/non-forest is learned well, but the Deforested class is detected at only about 2× chance (precision ~1.1% vs 0.53% prevalence) under every architecture, so the label is the bottleneck.
+
 ## Next: Phase 1
 
-Annual loss by year at 10% and 30% canopy (`gee_stats.loss_by_year`), GLAD 2000–2020 net change, and NLCMS trends for blog post 2.
+Run `notebooks/phase1_forest_story.ipynb` (Earth Engine, CPU only). It writes `results/phase1/`:
+
+- Hansen gross loss per year, nationally and by region, at 10% and 30% canopy
+- GLAD 2000–2020 stable forest, loss, gain, disturbed forest and net change
+- GLAD mean canopy height by class, 2000 vs 2020 (is new forest young?)
+- a table for official NLCMS figures, to fill from the reports
+
+These feed blog post 2. Phase 2 (time-series trajectory labels and a reference sample) follows.
