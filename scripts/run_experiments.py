@@ -20,7 +20,12 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
+
+# Kaggle/Colab capture `!python` output through a pipe, which buffers prints until
+# several KB pile up; line buffering makes progress appear live in the log.
+sys.stdout.reconfigure(line_buffering=True)
 
 import numpy as np
 import pandas as pd
@@ -93,8 +98,14 @@ def main(argv=None):
             va = make_loader(mk(split["val"], False, seed), bs, False, args.num_workers, seed)
             te = make_loader(mk(split["test"], False, seed), bs, False, args.num_workers, seed)
             model = MODELS[arch](len(bands), 3)
+            t0 = time.time()
+            logf = open(out / "progress.log", "a")
+            def log(msg, _f=logf, _n=name, _s=seed):  # noqa: E306
+                line = f"[{time.strftime('%H:%M:%S')}] {_n} s{_s} {msg}"
+                print(line); _f.write(line + "\n"); _f.flush()
             model, hist = train_model(model, tr, va, weights if weighted else None, epochs=args.epochs,
-                                      patience=args.patience, checkpoint=out / f"{name}_seed{seed}.pt")
+                                      patience=args.patience, checkpoint=out / f"{name}_seed{seed}.pt", log=log)
+            log(f"done in {(time.time() - t0) / 60:.1f} min"); logf.close()
             y, p = predict(model, te, next(model.parameters()).device)
             rep = segmentation_report(y, p)
             pd.DataFrame(hist).to_csv(out / f"{name}_seed{seed}_history.csv", index=False)

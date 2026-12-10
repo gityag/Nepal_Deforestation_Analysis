@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import random
+import time
 from pathlib import Path
 
 import numpy as np
@@ -61,6 +62,7 @@ def train_model(model, train_loader, val_loader, class_weights=None, epochs=40, 
 
     best, best_state, since, history = -1.0, None, 0, []
     for epoch in range(1, epochs + 1):
+        t0 = time.time()
         model.train(); total, n = 0.0, 0
         for x, y in train_loader:
             x, y = x.to(device), y.to(device)
@@ -73,7 +75,7 @@ def train_model(model, train_loader, val_loader, class_weights=None, epochs=40, 
         sched.step(rep["macro_f1"])
         history.append({"epoch": epoch, "train_loss": total / max(n, 1), "val_macro_f1": rep["macro_f1"],
                         "val_mean_iou": rep["mean_iou"], "lr": opt.param_groups[0]["lr"]})
-        log(f"epoch {epoch:3d}  loss {total / max(n, 1):.4f}  val macro-F1 {rep['macro_f1']:.4f}")
+        log(f"epoch {epoch:3d}  loss {total / max(n, 1):.4f}  val macro-F1 {rep['macro_f1']:.4f}  ({time.time() - t0:.0f}s)")
         if rep["macro_f1"] > best:
             best, since = rep["macro_f1"], 0
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
