@@ -6,9 +6,9 @@
 
 ## Steps
 
-- [ ] **2a. Export 3,000 stratified training patches** (`notebooks/phase2a_export_patches.ipynb`, Colab, Earth Engine)
+- [x] **2a. Export 3,000 stratified training patches** (done Dec 2026: 3,000/3,000, see `results/phase2/PATCH_QC.md`) (`notebooks/phase2a_export_patches.ipynb`, Colab, Earth Engine)
   600 patch centres per GLAD class (non-forest, stable, loss, gain, disturbed). Each patch: 64 × 64 px at 30 m in UTM 45N; Landsat dry-season (Oct–Apr) median for 2000 and 2020, elevation, slope, GLAD label (15 bands).
-- [ ] **2b. Train change models with spatial blocks** (Kaggle GPU; script to come after 2a)
+- [ ] **2b. Train change models with spatial blocks** (`notebooks/phase2b_train_kaggle.ipynb`, `scripts/train_phase2.py`)
   Same split/normalisation code as Phase 0, 14 inputs, 5 classes. Compare: a per-pixel Random Forest on both dates (classical baseline), a U-Net on the stacked dates, and a Siamese U-Net (shared encoder per date). Report per-class F1, PR-AUC and prevalence, 3 seeds.
 - [ ] **2c. You: label an independent reference sample**
   About 100 points per mapped class (500 in all), drawn at random within each class of the final map. Label each by looking at Google Earth history and Landsat time series; a second person labels 10–20% to measure agreement. This is what makes every accuracy and area number defensible.
@@ -21,7 +21,9 @@
 
 - **Label source: GLAD 2000–2020** (≥5 m height forest). Alternative: Nepal's NLCMS maps, which match the national forest definition but need a separate download.
 - **Two dates (2000, 2020), not an annual series**, for the first model. Annual composites (and LandTrendr features) come in a later round if two dates aren't enough.
-- **600 patches per class.** More patches cost only Earth Engine export time.
+- **600 patches per class.** More patches cost only Earth Engine download time (minutes with `download_patches`).
+- **Softened class weights** (square root of median-frequency) and **model selection on mean change-class F1** (loss, gain, disturbed), set after the smoke test showed plain weights flood the map with change.
+- **2 km buffer** between test and train patches (patches are 1.92 km wide).
 - **Old development regions (GAUL 2015) for reporting.** Swap in current province boundaries for a publication.
 
 ## What success looks like

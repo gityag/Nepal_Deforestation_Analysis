@@ -140,7 +140,8 @@ class BandStats:
 
     def to_json(self, path):
         with open(path, "w") as fh:
-            json.dump({"bands": BAND_NAMES, "mean": self.mean.tolist(), "std": self.std.tolist()}, fh, indent=1)
+            names = BAND_NAMES if len(self.mean) == len(BAND_NAMES) else [f"band{i}" for i in range(len(self.mean))]
+            json.dump({"bands": names, "mean": self.mean.tolist(), "std": self.std.tolist()}, fh, indent=1)
 
     @classmethod
     def from_json(cls, path):

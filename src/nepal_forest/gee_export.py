@@ -170,8 +170,10 @@ def download_patches(stack, points_fc, out_dir: str, prefix: str = "p2", workers
 
     Returns {"ok": n, "failed": {filename: error}}; also writes out_dir/failures.json.
     """
-    import json, os
+    import json, logging, os
     from concurrent.futures import ThreadPoolExecutor, as_completed
+    # EE GeoTIFFs tag 15-band files as RGB; GDAL warns once per file but reads them fine.
+    logging.getLogger("rasterio._env").setLevel(logging.ERROR)
     os.makedirs(out_dir, exist_ok=True)
     jobs = []
     for i, x, y, lab in points_utm(points_fc):

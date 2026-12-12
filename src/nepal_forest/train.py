@@ -47,12 +47,16 @@ def predict(model, loader, device):
 
 def train_model(model, train_loader, val_loader, class_weights=None, epochs=40, lr=1e-3,
                 weight_decay=1e-4, patience=8, checkpoint: str | os.PathLike | None = None,
-                device=None, log=print):
+                device=None, log=print, class_names=None, select=None):
     """Train with AdamW + ReduceLROnPlateau; keep the epoch with best val macro-F1.
 
     Selecting on macro-F1 (not loss) matters here: with heavy class weights the
-    loss can fall while the rare class gets worse.
+    loss can fall while the rare class gets worse. ``select(report) -> float``
+    overrides the selection score (default: macro F1); ``class_names`` sets the
+    classes the report covers (default: the Phase 0 three classes).
     """
+    select = select or (lambda r: r["macro_f1"])
+    names_kw = {"class_names": class_names} if class_names else {}
     device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model.to(device)
     w = torch.as_tensor(class_weights, dtype=torch.float32, device=device) if class_weights is not None else None
@@ -71,17 +75,18 @@ def train_model(model, train_loader, val_loader, class_weights=None, epochs=40, 
             loss.backward(); opt.step()
             total += loss.item() * x.size(0); n += x.size(0)
         yv, pv = predict(model, val_loader, device)
-        rep = segmentation_report(yv, pv)
-        sched.step(rep["macro_f1"])
+        rep = segmentation_report(yv, pv, **names_kw)
+        score = select(rep)
+        sched.step(score)
         history.append({"epoch": epoch, "train_loss": total / max(n, 1), "val_macro_f1": rep["macro_f1"],
-                        "val_mean_iou": rep["mean_iou"], "lr": opt.param_groups[0]["lr"]})
-        log(f"epoch {epoch:3d}  loss {total / max(n, 1):.4f}  val macro-F1 {rep['macro_f1']:.4f}  ({time.time() - t0:.0f}s)")
-        if rep["macro_f1"] > best:
-            best, since = rep["macro_f1"], 0
+                        "val_mean_iou": rep["mean_iou"], "val_select": score, "lr": opt.param_groups[0]["lr"]})
+        log(f"epoch {epoch:3d}  loss {total / max(n, 1):.4f}  val macro-F1 {rep['macro_f1']:.4f}  select {score:.4f}  ({time.time() - t0:.0f}s)")
+        if score > best:
+            best, since = score, 0
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
             if checkpoint:
                 Path(checkpoint).parent.mkdir(parents=True, exist_ok=True)
-                torch.save({"model_state_dict": best_state, "epoch": epoch, "val_macro_f1": best}, checkpoint)
+                torch.save({"model_state_dict": best_state, "epoch": epoch, "val_select": best}, checkpoint)
         else:
             since += 1
             if since >= patience:
