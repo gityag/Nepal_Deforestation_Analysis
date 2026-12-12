@@ -66,6 +66,19 @@ All five models were retrained on one 10 km spatially blocked split (3,498 train
 
 ---
 
+## Phase 1: Nepal's forest change from existing products
+
+![Phase 1](figures/phase1_forest_story.png)
+
+- **Net gain, 2000–2020:** GLAD shows +1,000 km² of forest (≥5 m tall), with 2.4 km² gained for every km² lost; forest went from 46.4% to 47.0% of Nepal. Mid Western is close to balanced (+0.3%).
+- **Loss continues:** Hansen GFC records 613 km² of gross tree cover loss in 2001–2025, rising by about 1.8 km²/yr since 2015. The 2013–2016 dip coincides with changes in Hansen's algorithm, not a real slowdown.
+- **New forest is young:** gain pixels average 10 m tall in 2020 against 17 m for stable forest, but stable forest itself grew slightly taller.
+- **Labels for Phase 2:** GLAD's stable / loss / gain / disturbed classes replace the v1 label. They cover under 2% of the country, so training patches are stratified by class.
+
+Details: `results/phase1/FINDINGS.md`. Next: `PHASE2.md`.
+
+---
+
 ## Visual Analysis of Model Progression (v1)
 
 The side-by-side comparison below perfectly illustrates the project's story. The Baseline FCN ignores deforestation (red). The Weighted FCN learns to see it, but its predictions are noisy. The U-Net models produce the cleanest, most spatially coherent maps, demonstrating their superior architecture.

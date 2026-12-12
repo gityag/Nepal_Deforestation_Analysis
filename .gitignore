@@ -20,3 +20,6 @@ models/
 *.pth
 *.pt
 results/**/*_history.csv
+
+# local downloads
+results/*.zip
