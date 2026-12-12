@@ -23,3 +23,4 @@ results/**/*_history.csv
 
 # local downloads
 results/*.zip
+*.zip
